@@ -1,0 +1,107 @@
+// ==========================================================================
+// Abstracts: Design Tokens & Breakpoints
+// Aligned with DESIGN.md + measured mattpowerphoto.com specifications
+// ==========================================================================
+
+// Breakpoints (matching mattpowerphoto.com 799px/800px header & grid shift)
+$bp-mobile-max: 799px;
+$bp-tablet-up: 800px;
+$bp-desktop-up: 1280px;
+$bp-wide-up: 1440px;
+
+// Z-index layers (header sits above mobile-drawer so Close menu remains tappable)
+$z-drawer: 150;
+$z-header: 200;
+$z-lightbox: 300;
+$z-skip-link: 400;
+
+:root {
+  // Color Tokens (semantic, WCAG 2.2 AA verified)
+  --color-surface-primary: #ffffff;
+  --color-surface-overlay: rgba(255, 255, 255, 0.95);
+  --color-surface-field: #949494;
+  --color-surface-field-hover: #858585;
+  --color-surface-field-focus: #a3a3a3;
+  --color-surface-skeleton: #efefef;
+  --color-surface-error: #fff5f5;
+  --color-surface-success: #f3f8f4;
+
+  --color-text-primary: #000000;
+  --color-text-secondary: #ffffff;
+  --color-text-muted: #595959;
+  --color-text-field-placeholder: #1f1f1f;
+  --color-text-error: #9b1c1c;
+  --color-text-success: #165b33;
+
+  --color-border-primary: #000000;
+  --color-border-muted: #121212;
+  --color-border-subtle: #e5e5e5;
+  --color-border-focus: #000000;
+  --color-border-error: #9b1c1c;
+
+  --color-action-primary-bg: #000000;
+  --color-action-primary-bg-hover: #262626;
+  --color-action-primary-bg-active: #3d3d3d;
+  --color-action-primary-text: #ffffff;
+
+  // Typography Tokens
+  --font-family-primary: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-serif: 'Bitter', Georgia, serif;
+
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  --font-size-xs: 0.75rem;         // 12px (DESIGN.md font.size.xs / base)
+  --font-size-nav: 0.8125rem;      // 13px (measured nav link readability)
+  --font-size-body: 0.875rem;      // 14px (clean readable editorial body)
+  --font-size-sm: 1.181875rem;     // 18.91px (DESIGN.md font.size.sm / wordmark)
+  --font-size-heading: 1.125rem;   // 18px (section h3 uppercase)
+  --font-size-card-title: 1.125rem;
+  --font-size-article-title: clamp(1.75rem, 3.2vw, 2.5rem);
+  --font-size-mobile-nav: 1.5rem;
+
+  --line-height-base: 1.5;         // 18px on 12px base
+  --line-height-body: 1.65;
+  --line-height-heading: 1.3;
+  --line-height-article: 1.25;
+
+  --letter-spacing-nav: 0.04em;
+  --letter-spacing-brand: 0.14em;
+  --letter-spacing-heading: 0.12em;
+
+  // Spacing Tokens (DESIGN.md foundation + responsive rhythm)
+  --space-1: 1.2px;
+  --space-2: 14.4px;
+  --space-3: 24.05px;
+  --space-4: 183.16px;
+
+  --space-xxs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+
+  // Layout Geometry (measured mattpowerphoto.com proportions)
+  --header-top-row-height: clamp(3.75rem, 5.2vw, 4.75rem);
+  --header-nav-row-height: 3rem;
+  --header-height: calc(var(--header-top-row-height) + var(--header-nav-row-height));
+  --header-height-mobile: 86px;
+  --gallery-gutter: clamp(1rem, 4vw, 4.75rem);
+  --gallery-outer-padding: clamp(0.625rem, 4vw, 4.75rem);
+  --container-wide: 1180px;
+  --container-contact: 730px;
+  --container-article: 834px;
+
+  // Radius & Motion Tokens
+  --radius-none: 0px;
+  --motion-duration-instant: 100ms;
+  --motion-duration-fast: 300ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  // Image hover zoom: photos rest slightly zoomed in, hover returns to scale(1)
+  --image-zoom-rest: 1.06;
+  --motion-duration-zoom: 700ms;
+}

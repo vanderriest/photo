@@ -1,0 +1,81 @@
+// ==========================================================================
+// Component: About Section (BEM)
+// Equal 2-column split: 1:1 square B&W portrait left, bio/accolades right
+// ==========================================================================
+@use '../abstracts' as *;
+
+.about-section {
+  padding-top: var(--space-md);
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+
+    @include respond-below($bp-mobile-max) {
+      grid-template-columns: 1fr;
+      gap: var(--space-lg);
+    }
+  }
+
+  &__media {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: var(--color-surface-skeleton);
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-none);
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-light);
+    line-height: var(--line-height-body);
+    color: var(--color-text-primary);
+  }
+
+  &__heading {
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    text-transform: uppercase;
+    margin-bottom: var(--space-xs);
+  }
+
+  &__paragraph {
+    max-width: 62ch;
+  }
+
+  &__block {
+    margin-top: var(--space-xs);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+  }
+
+  &__sublabel {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  &__list-item {
+    position: relative;
+  }
+}

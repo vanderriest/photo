@@ -1,0 +1,167 @@
+// ==========================================================================
+// Component: Lightbox Modal (BEM)
+// Translucent white viewport overlay, thin dark SVG controls, keyboard + touch
+// ==========================================================================
+@use '../abstracts' as *;
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: $z-lightbox;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease),
+    visibility var(--motion-duration-fast) var(--motion-ease);
+
+  &--open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  &--loading {
+    .lightbox__image {
+      opacity: 0.35;
+    }
+  }
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-surface-overlay);
+  }
+
+  &__stage {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(3rem, 5vw, 4.5rem) clamp(2.75rem, 6vw, 5.5rem);
+    cursor: zoom-out;
+    overflow: hidden;
+
+    @include respond-below($bp-mobile-max) {
+      padding: 3.5rem 1rem 3rem;
+    }
+  }
+
+  &__figure {
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    will-change: transform, opacity;
+    transition:
+      transform 240ms var(--motion-ease),
+      opacity 240ms var(--motion-ease);
+
+    &--dragging {
+      transition: none;
+    }
+  }
+
+  &__image {
+    max-width: min(1120px, 86vw);
+    max-height: 76vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--radius-none);
+    cursor: default;
+    transition: opacity var(--motion-duration-instant) var(--motion-ease);
+
+    @include respond-below($bp-mobile-max) {
+      max-width: 94vw;
+      max-height: 70vh;
+    }
+  }
+
+  &__caption {
+    margin-top: var(--space-sm);
+    max-width: min(68ch, 86vw);
+    font-family: var(--font-family-primary);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-light);
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-nav);
+    color: var(--color-text-primary);
+    text-align: center;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__counter {
+    position: fixed;
+    bottom: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-light);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-muted);
+    user-select: none;
+  }
+
+  &__btn {
+    position: fixed;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--color-text-primary);
+    transition: opacity var(--motion-duration-instant) var(--motion-ease);
+
+    &:hover {
+      opacity: 0.55;
+    }
+
+    &:active {
+      opacity: 0.35;
+    }
+
+    @include focus-ring(2px);
+    @include state-disabled;
+
+    &--close {
+      top: 1rem;
+      right: 1rem;
+    }
+
+    &--prev {
+      top: 50%;
+      left: clamp(0.35rem, 2vw, 1.5rem);
+      transform: translateY(-50%);
+    }
+
+    &--next {
+      top: 50%;
+      right: clamp(0.35rem, 2vw, 1.5rem);
+      transform: translateY(-50%);
+    }
+  }
+
+  &__icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    fill: none;
+  }
+}

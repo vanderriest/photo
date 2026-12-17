@@ -1,0 +1,302 @@
+// ==========================================================================
+// Component: Site Header & Mobile Drawer (BEM)
+// Reproduces mattpowerphoto.com centered stacked desktop header +
+// left-logo / right-double-line-burger mobile header & full-screen drawer
+// ==========================================================================
+@use '../abstracts' as *;
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: $z-header;
+  height: var(--header-height);
+  background-color: var(--color-surface-primary);
+  border-bottom: 1px solid transparent;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding-inline: var(--gallery-outer-padding);
+  transform: translateY(0);
+  will-change: transform;
+  transition:
+    transform var(--motion-duration-fast) var(--motion-ease),
+    background-color var(--motion-duration-fast) var(--motion-ease),
+    color var(--motion-duration-fast) var(--motion-ease),
+    border-color var(--motion-duration-fast) var(--motion-ease);
+
+  // State 1: Scrolling down — hide entire header (brand + theme toggle + nav)
+  &--hidden {
+    transform: translateY(-100%);
+    pointer-events: none;
+
+    &:has(:focus-visible) {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+  }
+
+  // State 2: Scrolling up mid-page — reveal ONLY the second row (navigation);
+  // keep brand ('TJORN') and theme toggle hidden above the viewport until near top
+  &--nav-only {
+    transform: translateY(calc(-1 * var(--header-top-row-height)));
+    border-bottom-color: var(--color-border-subtle);
+
+    .site-header__brand {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    // If keyboard user tabs into the brand or top-right actions, reveal full header
+    &:has(.site-header__brand:focus-visible),
+    &:has(.site-header__actions :focus-visible) {
+      transform: translateY(0);
+
+      .site-header__brand {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  @include respond-below($bp-mobile-max) {
+    height: var(--header-height-mobile);
+    min-height: var(--header-height-mobile);
+    align-items: center;
+    padding-inline: 1.375rem;
+
+    // On mobile there is no separate desktop nav bar, so keep the compact mobile bar visible on scroll-up
+    &--nav-only {
+      transform: translateY(0);
+
+      .site-header__brand {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  &__inner {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    @include respond-below($bp-mobile-max) {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--header-top-row-height);
+    font-family: var(--font-family-primary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+    letter-spacing: var(--letter-spacing-brand);
+    text-transform: uppercase;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease);
+
+    @include respond-below($bp-mobile-max) {
+      height: auto;
+      font-size: 0.9375rem;
+    }
+
+    &:hover {
+      opacity: 0.72;
+    }
+
+    &:active {
+      opacity: 0.5;
+    }
+
+    @include focus-ring(4px);
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--header-nav-row-height);
+
+    @include respond-below($bp-mobile-max) {
+      display: none;
+    }
+  }
+
+  &__nav-list {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem clamp(1.5rem, 3vw, 2.4rem);
+  }
+
+  &__nav-item {
+    display: flex;
+    align-items: center;
+  }
+
+  &__nav-link {
+    position: relative;
+    display: inline-block;
+    padding-block: 2px;
+    font-family: var(--font-family-primary);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-light);
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-nav);
+    color: var(--color-text-primary);
+    transition: opacity var(--motion-duration-instant) var(--motion-ease);
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1px;
+      background-color: var(--color-border-primary);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform var(--motion-duration-instant) var(--motion-ease);
+    }
+
+    &:hover {
+      opacity: 0.65;
+    }
+
+    &:active {
+      opacity: 0.45;
+    }
+
+    @include focus-ring(4px);
+    @include state-disabled;
+
+    &--active {
+      &::after {
+        transform: scaleX(1);
+      }
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+
+  // Double-line minimalist hamburger matching Squarespace 7.1 header-burger
+  &__burger {
+    display: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 7px;
+    margin-right: -0.5rem;
+    position: relative;
+    z-index: $z-drawer + 1;
+
+    @include respond-below($bp-mobile-max) {
+      display: inline-flex;
+    }
+
+    &:hover {
+      opacity: 0.65;
+    }
+
+    &:active {
+      opacity: 0.45;
+    }
+
+    @include focus-ring(2px);
+    @include state-disabled;
+
+    &--open {
+      .site-header__burger-line:first-child {
+        transform: translateY(4px) rotate(45deg);
+      }
+
+      .site-header__burger-line:last-child {
+        transform: translateY(-4px) rotate(-45deg);
+      }
+    }
+  }
+
+  &__burger-line {
+    display: block;
+    width: 24px;
+    height: 1px;
+    background-color: var(--color-text-primary);
+    transition: transform var(--motion-duration-fast) var(--motion-ease);
+  }
+}
+
+// Full-screen mobile navigation overlay
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: $z-drawer;
+  background-color: var(--color-surface-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease),
+    visibility var(--motion-duration-fast) var(--motion-ease);
+
+  &--open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  &__link {
+    position: relative;
+    display: inline-block;
+    padding: var(--space-xxs) var(--space-xs);
+    font-family: var(--font-family-primary);
+    font-size: var(--font-size-mobile-nav);
+    font-weight: var(--font-weight-light);
+    letter-spacing: var(--letter-spacing-nav);
+    color: var(--color-text-primary);
+    transition: opacity var(--motion-duration-instant) var(--motion-ease);
+
+    &:hover {
+      opacity: 0.65;
+    }
+
+    &:active {
+      opacity: 0.45;
+    }
+
+    @include focus-ring(4px);
+
+    &--active {
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      text-decoration-thickness: 1px;
+    }
+  }
+}

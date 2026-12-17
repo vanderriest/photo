@@ -1,0 +1,145 @@
+// ==========================================================================
+// Component: Masonry Gallery (BEM)
+// Full-bleed 3-column desktop / 1-column mobile masonry grid
+// Zero border-radius, zero shadows, zero caption overlays
+// ==========================================================================
+@use '../abstracts' as *;
+
+.masonry-gallery {
+  width: 100%;
+  padding-inline: var(--gallery-outer-padding);
+  padding-top: var(--space-xs);
+
+  @include respond-below($bp-mobile-max) {
+    padding-inline: 0.625rem;
+  }
+
+  // Graceful CSS multi-column fallback (progressive enhancement before JS masonry)
+  &__grid {
+    position: relative;
+    width: 100%;
+    column-count: 3;
+    column-gap: var(--gallery-gutter);
+
+    @include respond-below($bp-mobile-max) {
+      column-count: 1;
+    }
+
+    // Active JS-positioned masonry (left-to-right reading order + exact gutters)
+    &--ready {
+      column-count: auto;
+      column-gap: 0;
+    }
+  }
+
+  &__item {
+    break-inside: avoid;
+    margin-bottom: var(--gallery-gutter);
+    background-color: var(--color-surface-skeleton);
+    border-radius: var(--radius-none);
+
+    .masonry-gallery__grid--ready & {
+      position: absolute;
+      top: 0;
+      left: 0;
+      margin-bottom: 0;
+      will-change: transform;
+    }
+
+    &--loading {
+      min-height: 220px;
+      background-color: var(--color-surface-skeleton);
+    }
+
+    &--error {
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      border: 1px solid var(--color-border-error);
+      background-color: var(--color-surface-error);
+      color: var(--color-text-error);
+      font-size: var(--font-size-xs);
+      text-align: center;
+    }
+  }
+
+  &__trigger {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-none);
+    overflow: hidden; // clips the zoomed image so the frame (and grid) never changes size
+    cursor: zoom-in;
+
+    // Hover / keyboard focus: zoom back out to the photo's true dimensions
+    &:hover,
+    &:focus-visible {
+      .masonry-gallery__image {
+        transform: scale(1);
+      }
+    }
+
+    &:active .masonry-gallery__image {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+
+    @include focus-ring(3px);
+    @include state-disabled;
+  }
+
+  // Default state: slightly zoomed in inside its fixed frame
+  &__image {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--radius-none);
+    object-fit: cover;
+    transform: scale(var(--image-zoom-rest));
+    transform-origin: center;
+    transition:
+      transform var(--motion-duration-zoom) var(--motion-ease),
+      opacity var(--motion-duration-instant) var(--motion-ease);
+    will-change: transform;
+  }
+
+  &__remove {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 2;
+    width: 1.85rem;
+    height: 1.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-surface-overlay);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-subtle);
+    font-size: 0.95rem;
+    line-height: 1;
+    opacity: 0;
+    transition: opacity var(--motion-duration-instant) var(--motion-ease);
+
+    .masonry-gallery__item:hover &,
+    .masonry-gallery__item:focus-within & {
+      opacity: 1;
+    }
+
+    &:hover {
+      background-color: var(--color-action-primary-bg);
+      color: var(--color-action-primary-text);
+      border-color: var(--color-action-primary-bg);
+    }
+
+    @include focus-ring(2px);
+  }
+
+  &__empty {
+    padding: var(--space-xl) var(--space-md);
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body);
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "matt-power-photo-rebuild",
+  "version": "1.0.0",
+  "description": "Minimalist photography portfolio inspired by mattpowerphoto.com, built with Dart Sass (7-1 architecture) and strict BEM methodology.",
+  "scripts": {
+    "sass:build": "sass src/scss/main.scss assets/css/main.css --style=expanded --source-map",
+    "sass:prod": "sass src/scss/main.scss assets/css/main.css --style=compressed --no-source-map",
+    "sass:watch": "sass --watch src/scss/main.scss:assets/css/main.css --source-map",
+    "serve": "node scripts/dev-server.js",
+    "dev": "npm run sass:build && node scripts/dev-server.js --watch-sass"
+  },
+  "devDependencies": {
+    "sass": "^1.86.0"
+  }
+}

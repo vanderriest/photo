@@ -1,0 +1,11 @@
+# Dependencies (never commit to GitHub)
+node_modules/
+
+# Local OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Compiled source maps (optional to keep out of production repo)
+assets/css/*.map

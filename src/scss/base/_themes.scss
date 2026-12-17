@@ -1,0 +1,69 @@
+// ==========================================================================
+// Base: Color Themes (Light / Dark)
+// Light tokens live in abstracts/_tokens.scss (:root).
+// Dark tokens override ONLY semantic color tokens — components never change.
+//
+// Resolution order:
+//   1. [data-theme='dark'] / [data-theme='light'] set by the theme toggle (saved in localStorage)
+//   2. No choice yet + JS disabled → follow the OS setting (prefers-color-scheme)
+// ==========================================================================
+
+@mixin dark-theme-tokens {
+  color-scheme: dark;
+
+  --color-surface-primary: #0e0e0e;
+  --color-surface-overlay: rgba(14, 14, 14, 0.96);
+  --color-surface-field: #262626;
+  --color-surface-field-hover: #303030;
+  --color-surface-field-focus: #3a3a3a;
+  --color-surface-skeleton: #1c1c1c;
+  --color-surface-error: #2a1414;
+  --color-surface-success: #12251a;
+
+  --color-text-primary: #f2f2f2;
+  --color-text-secondary: #0e0e0e;
+  --color-text-muted: #a6a6a6;           // 8.2:1 on #0e0e0e (WCAG AA)
+  --color-text-field-placeholder: #c4c4c4;
+  --color-text-error: #ff9b9b;
+  --color-text-success: #86d9a3;
+
+  --color-border-primary: #f2f2f2;
+  --color-border-muted: #d9d9d9;
+  --color-border-subtle: #2b2b2b;
+  --color-border-focus: #f2f2f2;
+  --color-border-error: #ff9b9b;
+
+  --color-action-primary-bg: #f2f2f2;
+  --color-action-primary-bg-hover: #d9d9d9;
+  --color-action-primary-bg-active: #bfbfbf;
+  --color-action-primary-text: #0e0e0e;
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme-tokens;
+}
+
+// No-JS fallback: follow the operating system preference
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include dark-theme-tokens;
+  }
+}
+
+// Smooth color crossfade when switching (disabled for reduced-motion in _reset.scss)
+body,
+.site-header,
+.mobile-drawer,
+.lightbox__backdrop,
+.contact-form__input,
+.contact-form__textarea,
+.button {
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-ease),
+    color var(--motion-duration-fast) var(--motion-ease),
+    border-color var(--motion-duration-fast) var(--motion-ease);
+}
