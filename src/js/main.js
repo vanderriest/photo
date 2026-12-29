@@ -558,9 +558,12 @@
     const category = grid.getAttribute('data-gallery-category');
     if (!category) return;
 
+    const assetPrefix = window.location.pathname.includes('/pages/') ? '../' : '';
+
     function appendPhotoToGrid(photo) {
+      const resolvedSrc = `${assetPrefix}${photo.src}`;
       const existingBySrc = Array.from(grid.querySelectorAll('img')).some(
-        (img) => img.getAttribute('src') === photo.src
+        (img) => img.getAttribute('src') === resolvedSrc || img.getAttribute('src') === photo.src
       );
       if (existingBySrc) return;
 
@@ -576,7 +579,7 @@
 
       const img = document.createElement('img');
       img.className = 'masonry-gallery__image';
-      img.src = photo.src;
+      img.src = resolvedSrc;
       img.alt = photo.alt;
       img.loading = 'lazy';
       img.decoding = 'async';
