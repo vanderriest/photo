@@ -68,9 +68,10 @@
     const header = document.querySelector('.site-header');
     if (!header) return;
 
-    const SCROLL_DELTA = 4;
-    const HIDE_THRESHOLD = 60;
+    const SCROLL_DELTA = 6;
+    const HIDE_THRESHOLD = 80;
     const BRAND_REVEAL_Y = 180;
+    const MIN_SCROLLABLE_PX = 260;
     let lastScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
     let ticking = false;
 
@@ -81,10 +82,23 @@
 
     function updateHeader() {
       const currentY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
-      // Always show full header when page is locked (drawer/lightbox) or near the very top
-      if (document.body.classList.contains('page--locked') || currentY <= HIDE_THRESHOLD) {
+      // Keep full header stable on short pages (e.g. 3-photo gallery) so it never jumps/flickers,
+      // and always show full header when page is locked or near the very top
+      if (
+        maxScroll < MIN_SCROLLABLE_PX ||
+        document.body.classList.contains('page--locked') ||
+        currentY <= HIDE_THRESHOLD
+      ) {
         setHeaderState('full');
+        lastScrollY = currentY;
+        ticking = false;
+        return;
+      }
+
+      // Ignore rubber-band bounce at the very bottom of the page
+      if (currentY >= maxScroll - 2) {
         lastScrollY = currentY;
         ticking = false;
         return;
@@ -96,7 +110,7 @@
           // Scrolling down -> hide everything
           setHeaderState('hidden');
         } else {
-          // Scrolling up -> show only nav mid-page, bring back TJORN + theme toggle near top
+          // Scrolling up -> show only nav mid-page, bring back TJORN + actions near top
           setHeaderState(currentY <= BRAND_REVEAL_Y ? 'full' : 'nav-only');
         }
         lastScrollY = currentY;
@@ -115,6 +129,7 @@
       },
       { passive: true }
     );
+    window.addEventListener('resize', updateHeader, { passive: true });
   }
 
   /* ========================================================================
