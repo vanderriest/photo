@@ -1,0 +1,151 @@
+backend:
+  name: github
+  repo: vanderriest/photo
+  branch: main
+
+site_url: https://tjorn.be
+display_url: https://tjorn.be
+locale: nl
+
+# Standaard mediamap (per pagina hieronder verder opgesplitst per categorie)
+media_folder: assets/images
+public_folder: assets/images
+
+collections:
+  - name: pages
+    label: Pagina's
+    label_singular: Pagina
+    files:
+      - name: home
+        label: Homepage (Overzicht)
+        file: content/home.json
+        media_folder: assets/images/home
+        public_folder: assets/images/home
+        fields:
+          - name: photos
+            label: Overzichtsfoto's
+            label_singular: Foto
+            widget: list
+            summary: '{{fields.title}} — {{fields.image}}'
+            fields:
+              - name: image
+                label: Foto
+                widget: image
+                choose_url: false
+              - name: title
+                label: Titel (onder foto in lightbox, laat leeg om te verbergen)
+                widget: string
+                required: false
+              - name: alt
+                label: Alt-tekst (toegankelijkheid / SEO)
+                widget: string
+                required: false
+
+      - name: personal
+        label: Personal
+        file: content/personal.json
+        media_folder: assets/images/personal
+        public_folder: assets/images/personal
+        fields:
+          - name: photos
+            label: Personal foto's
+            label_singular: Foto
+            widget: list
+            summary: '{{fields.title}} — {{fields.image}}'
+            fields:
+              - name: image
+                label: Foto
+                widget: image
+                choose_url: false
+              - name: title
+                label: Titel (onder foto in lightbox, laat leeg om te verbergen)
+                widget: string
+                required: false
+              - name: alt
+                label: Alt-tekst (toegankelijkheid / SEO)
+                widget: string
+                required: false
+
+      - name: analoog
+        label: Analoog
+        file: content/analoog.json
+        media_folder: assets/images/analoog
+        public_folder: assets/images/analoog
+        fields:
+          - name: photos
+            label: Analoge foto's
+            label_singular: Foto
+            widget: list
+            summary: '{{fields.title}} — {{fields.image}}'
+            fields:
+              - name: image
+                label: Foto
+                widget: image
+                choose_url: false
+              - name: title
+                label: Titel (onder foto in lightbox, laat leeg om te verbergen)
+                widget: string
+                required: false
+              - name: alt
+                label: Alt-tekst (toegankelijkheid / SEO)
+                widget: string
+                required: false
+
+      - name: contact
+        label: About & Contact
+        file: content/contact.json
+        media_folder: assets/images/contact
+        public_folder: assets/images/contact
+        fields:
+          - name: portrait
+            label: Portretfoto (links, 1:1 vierkant)
+            widget: image
+            choose_url: false
+          - name: portrait_alt
+            label: Alt-tekst portretfoto
+            widget: string
+            required: false
+          - name: heading
+            label: Hoofdtitel
+            widget: string
+          - name: paragraphs
+            label: Bio-alinea's
+            label_singular: Alinea
+            widget: list
+            field:
+              name: text
+              label: Tekst
+              widget: text
+          - name: recognition_title
+            label: Koptekst Recognition
+            widget: string
+          - name: recognition
+            label: Recognition-items
+            label_singular: Item
+            widget: list
+            field:
+              name: item
+              label: Vermelding
+              widget: string
+          - name: collaborations_title
+            label: Koptekst Collaborations
+            widget: string
+          - name: collaborations
+            label: Collaborations tekst
+            widget: text
+          - name: contact_title
+            label: Koptekst Contact
+            widget: string
+          - name: email
+            label: E-mailadres
+            widget: string
+          - name: instagram_handle
+            label: Instagram handle (bijv. @tjornphoto)
+            widget: string
+          - name: instagram_url
+            label: Instagram URL
+            widget: string
+          - name: availability_note
+            label: Beschikbaarheidstekst
+            widget: string
+            required: false

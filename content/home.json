@@ -1,0 +1,54 @@
+{
+  "photos": [
+    {
+      "image": "assets/images/home/ocean-wave-bw.jpg",
+      "title": "Morning Mist — Curling Swell",
+      "alt": "Monochrome curling ocean wave spraying soft mist in coastal fog"
+    },
+    {
+      "image": "assets/images/home/water-reflection-portrait.jpg",
+      "title": "Still Water — Dawn Reflection",
+      "alt": "Monochrome silhouette of a swimmer reflected in glassy calm ocean water at dawn"
+    },
+    {
+      "image": "assets/images/home/golden-barrel-surf.jpg",
+      "title": "Last Light — Inside the Barrel",
+      "alt": "Lone surfer carving inside a hollow breaking wave backlit by golden sunset light"
+    },
+    {
+      "image": "assets/images/home/rain-rainbow-sea.jpg",
+      "title": "Passing Squall — Open Sea",
+      "alt": "Raindrops splashing across dark slate sea beneath a subtle rainbow"
+    },
+    {
+      "image": "assets/images/home/palm-trees-bw.jpg",
+      "title": "Trade Winds — Coastal Palms",
+      "alt": "High-contrast black and white silhouettes of coastal palm trees beneath soft clouds"
+    },
+    {
+      "image": "assets/images/home/ocean-aerial-foam.jpg",
+      "title": "Deep Indigo — Swell Lines from Above",
+      "alt": "Overhead aerial photograph of deep blue ocean veined with delicate white sea foam"
+    },
+    {
+      "image": "assets/images/home/empty-lineup-bw.jpg",
+      "title": "Empty Lineup — Offshore Morning",
+      "alt": "Black and white view of glassy ocean swell lines peeling across a remote reef"
+    },
+    {
+      "image": "assets/images/home/coastal-cliff-film.jpg",
+      "title": "Basalt Headland — 35mm",
+      "alt": "Rugged coastal basalt cliffs overlooking an emerald-turquoise ocean cove"
+    },
+    {
+      "image": "assets/images/home/surfer-dusk-film.jpg",
+      "title": "Blue Hour — Walking the Shore",
+      "alt": "Lone surfer carrying a board along a misty empty shoreline at blue hour"
+    },
+    {
+      "image": "assets/images/home/board-shore-film.jpg",
+      "title": "Low Tide — Single Fin",
+      "alt": "Classic cream single-fin surfboard resting on wet reflective sand at early morning low tide"
+    }
+  ]
+}

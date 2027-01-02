@@ -1,0 +1,19 @@
+{
+  "photos": [
+    {
+      "image": "assets/images/analoog/surfer-dusk-film.jpg",
+      "title": "Blue Hour — Kodak Portra 400",
+      "alt": "35mm Kodak Portra photograph of a lone surfer walking along a misty shoreline at dusk"
+    },
+    {
+      "image": "assets/images/analoog/coastal-cliff-film.jpg",
+      "title": "Basalt Headland — Kodak Portra 400",
+      "alt": "35mm film photograph of rugged basalt cliffs above a turquoise ocean cove"
+    },
+    {
+      "image": "assets/images/analoog/board-shore-film.jpg",
+      "title": "Low Tide Single Fin — Kodak Portra 400",
+      "alt": "35mm analog photograph of a cream single-fin surfboard resting on wet reflective sand at sunrise"
+    }
+  ]
+}

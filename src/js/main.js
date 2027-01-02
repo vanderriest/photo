@@ -562,7 +562,219 @@
   }
 
   /* ========================================================================
-   * 4. Behind-the-Scenes Gallery Loader
+   * 4. Sveltia CMS Content Loader (content/*.json — same-origin, strict CSP)
+   *    Syncs gallery order/titles/photos and Contact bio from content/*.json
+   *    whenever edits are published via /admin/, with zero DOM rebuild if unchanged.
+   * ======================================================================== */
+  function resolveAssetPath(rawPath, prefix) {
+    const clean = String(rawPath || '').trim().replace(/^\/+/, '');
+    if (!clean) return '';
+    if (/^https?:\/\//i.test(clean)) return clean;
+    return `${prefix}${clean}`;
+  }
+
+  function initCmsContent() {
+    const assetPrefix = window.location.pathname.includes('/pages/') ? '../' : '';
+
+    // 4a. Gallery pages (home, personal, analoog)
+    const grid = document.querySelector('[data-masonry-gallery]');
+    if (grid) {
+      const category = grid.getAttribute('data-gallery-category');
+      if (category) {
+        fetch(`${assetPrefix}content/${encodeURIComponent(category)}.json`, { cache: 'no-cache' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (!data || !Array.isArray(data.photos)) return;
+
+            const normalized = data.photos
+              .filter((item) => item && item.image)
+              .map((item, idx) => {
+                const src = resolveAssetPath(item.image, assetPrefix);
+                const title = typeof item.title === 'string' ? item.title.trim() : '';
+                const alt =
+                  typeof item.alt === 'string' && item.alt.trim()
+                    ? item.alt.trim()
+                    : title || `${category} photograph ${idx + 1}`;
+                const stem = src.split('/').pop().replace(/\.[^.]+$/, '');
+                return { id: `${category}-${stem || idx + 1}`, src, title, alt };
+              });
+
+            // Skip DOM rebuild if existing static HTML already matches content/*.json
+            const currentItems = Array.from(grid.querySelectorAll('.masonry-gallery__item'));
+            const unchanged =
+              currentItems.length === normalized.length &&
+              currentItems.every((el, idx) => {
+                const img = el.querySelector('img');
+                const curSrc = img ? img.getAttribute('src') : '';
+                const curTitle = el.hasAttribute('data-title') ? (el.getAttribute('data-title') || '').trim() : '';
+                return curSrc === normalized[idx].src && curTitle === normalized[idx].title;
+              });
+            if (unchanged) return;
+
+            grid.textContent = '';
+            normalized.forEach((photo, idx) => {
+              const figure = document.createElement('figure');
+              figure.className = 'masonry-gallery__item';
+              figure.setAttribute('data-item-id', photo.id);
+              figure.setAttribute('data-title', photo.title);
+
+              const trigger = document.createElement('button');
+              trigger.className = 'masonry-gallery__trigger';
+              trigger.type = 'button';
+              trigger.setAttribute('data-lightbox-trigger', '');
+              trigger.setAttribute('aria-label', `View full size: ${photo.title || photo.alt}`);
+
+              const img = document.createElement('img');
+              img.className = 'masonry-gallery__image';
+              img.src = photo.src;
+              img.alt = photo.alt;
+              img.loading = idx < 6 ? 'eager' : 'lazy';
+              img.decoding = 'async';
+
+              trigger.appendChild(img);
+              figure.appendChild(trigger);
+              grid.appendChild(figure);
+            });
+
+            grid.dispatchEvent(new CustomEvent('gallery:updated'));
+          })
+          .catch(() => {
+            // Fallback silently to static HTML if JSON cannot be fetched
+          });
+      }
+    }
+
+    // 4b. Contact / About page
+    if (document.body.getAttribute('data-page') === 'contact') {
+      const portraitImg = document.querySelector('.about-section__image');
+      const contentEl = document.querySelector('.about-section__content');
+      if (!contentEl) return;
+
+      fetch(`${assetPrefix}content/contact.json`, { cache: 'no-cache' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data || typeof data !== 'object') return;
+
+          if (portraitImg && data.portrait) {
+            const nextSrc = resolveAssetPath(data.portrait, assetPrefix);
+            if (portraitImg.getAttribute('src') !== nextSrc) {
+              portraitImg.src = nextSrc;
+            }
+            if (typeof data.portrait_alt === 'string') {
+              portraitImg.alt = data.portrait_alt;
+            }
+          }
+
+          const frag = document.createDocumentFragment();
+
+          const h1 = document.createElement('h1');
+          h1.className = 'about-section__heading';
+          h1.id = 'contact-heading';
+          h1.textContent = data.heading || 'ABOUT & CONTACT';
+          frag.appendChild(h1);
+
+          if (Array.isArray(data.paragraphs)) {
+            data.paragraphs.forEach((entry) => {
+              const text = typeof entry === 'string' ? entry : entry && entry.text;
+              if (!text) return;
+              const p = document.createElement('p');
+              p.className = 'about-section__paragraph';
+              p.textContent = text;
+              frag.appendChild(p);
+            });
+          }
+
+          if (Array.isArray(data.recognition) && data.recognition.length) {
+            const block = document.createElement('div');
+            block.className = 'about-section__block';
+            const h2 = document.createElement('h2');
+            h2.className = 'about-section__sublabel';
+            h2.textContent = data.recognition_title || 'Selected Recognition';
+            const ul = document.createElement('ul');
+            ul.className = 'about-section__list';
+            data.recognition.forEach((entry) => {
+              const text = typeof entry === 'string' ? entry : entry && entry.item;
+              if (!text) return;
+              const li = document.createElement('li');
+              li.className = 'about-section__list-item';
+              li.textContent = text;
+              ul.appendChild(li);
+            });
+            block.appendChild(h2);
+            block.appendChild(ul);
+            frag.appendChild(block);
+          }
+
+          if (data.collaborations) {
+            const block = document.createElement('div');
+            block.className = 'about-section__block';
+            const h2 = document.createElement('h2');
+            h2.className = 'about-section__sublabel';
+            h2.textContent = data.collaborations_title || 'Selected Collaborations';
+            const p = document.createElement('p');
+            p.className = 'about-section__paragraph';
+            p.textContent = data.collaborations;
+            block.appendChild(h2);
+            block.appendChild(p);
+            frag.appendChild(block);
+          }
+
+          const contactBlock = document.createElement('div');
+          contactBlock.className = 'about-section__block';
+          const contactH2 = document.createElement('h2');
+          contactH2.className = 'about-section__sublabel';
+          contactH2.textContent = data.contact_title || 'Get in Touch';
+          const contactUl = document.createElement('ul');
+          contactUl.className = 'about-section__list';
+
+          if (data.email) {
+            const li = document.createElement('li');
+            li.className = 'about-section__list-item';
+            li.appendChild(document.createTextNode('Email — '));
+            const a = document.createElement('a');
+            a.className = 'text-link';
+            a.href = `mailto:${data.email}`;
+            a.textContent = data.email;
+            li.appendChild(a);
+            contactUl.appendChild(li);
+          }
+
+          if (data.instagram_handle && data.instagram_url && /^https:\/\//i.test(data.instagram_url)) {
+            const li = document.createElement('li');
+            li.className = 'about-section__list-item';
+            li.appendChild(document.createTextNode('Instagram — '));
+            const a = document.createElement('a');
+            a.className = 'text-link';
+            a.href = data.instagram_url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = data.instagram_handle;
+            li.appendChild(a);
+            contactUl.appendChild(li);
+          }
+
+          if (data.availability_note) {
+            const li = document.createElement('li');
+            li.className = 'about-section__list-item';
+            li.textContent = data.availability_note;
+            contactUl.appendChild(li);
+          }
+
+          contactBlock.appendChild(contactH2);
+          contactBlock.appendChild(contactUl);
+          frag.appendChild(contactBlock);
+
+          contentEl.textContent = '';
+          contentEl.appendChild(frag);
+        })
+        .catch(() => {
+          // Fallback silently to static HTML
+        });
+    }
+  }
+
+  /* ========================================================================
+   * 5. Behind-the-Scenes Gallery Loader
    *    Automatically loads any additional local photos placed in
    *    assets/images/<category>/ when running via the local dev server.
    * ======================================================================== */
@@ -631,6 +843,7 @@
     initMobileMenu();
     initMasonry();
     initLightbox();
+    initCmsContent();
     initBehindTheScenesGalleryLoader();
   });
 })();

@@ -17,6 +17,8 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.yml': 'text/yaml; charset=utf-8',
+  '.yaml': 'text/yaml; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -171,8 +173,15 @@ function resolveFilePath(urlPath) {
     return null;
   }
 
-  if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
-    return fullPath;
+  if (fs.existsSync(fullPath)) {
+    const stat = fs.statSync(fullPath);
+    if (stat.isFile()) return fullPath;
+    if (stat.isDirectory()) {
+      const dirIndex = path.join(fullPath, 'index.html');
+      if (fs.existsSync(dirIndex) && fs.statSync(dirIndex).isFile()) {
+        return dirIndex;
+      }
+    }
   }
 
   const withHtml = fullPath + '.html';
